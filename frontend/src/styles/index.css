@@ -259,3 +259,4 @@ a{color:var(--primary-dark);text-decoration:none;font-weight:700}
 .sec-title{display:flex;flex-direction:column;gap:2px}
 .link-btn{background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;text-align:left}
 .link-btn:hover{color:var(--red)}
+.notif-msg{padding:8px 16px;font-size:12px;font-weight:600;color:var(--primary-dark);border-top:1px solid var(--line);background:#f8fbf9}

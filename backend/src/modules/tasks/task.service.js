@@ -29,6 +29,7 @@ async function update(userId, id, b) {
        title=COALESCE($3,title), note=COALESCE($4,note), task_date=COALESCE($5,task_date),
        task_time=CASE WHEN $9 THEN $6 ELSE task_time END,
        remind_minutes=CASE WHEN $9 THEN $7 ELSE remind_minutes END,
+       reminded=CASE WHEN $9 THEN false ELSE reminded END,
        done=COALESCE($8,done)
      WHERE id=$1 AND user_id=$2 RETURNING ${TASK_COLUMNS}`,
     [id, userId, b.title ?? null, b.note ?? null, b.date ?? null, b.time || null,

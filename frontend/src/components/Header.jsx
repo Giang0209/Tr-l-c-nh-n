@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNotif } from '../context/NotifContext';
+import { subscribeDevicePush, syncPushIfGranted } from '../utils/push';
+import { testPush } from '../api/push.api';
 import Icon from './Icon';
 
 const DAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -13,8 +15,10 @@ export default function Header({ go }) {
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(new Date());
   const [perm, setPerm] = useState('Notification' in window ? Notification.permission : 'denied');
+  const [pushMsg, setPushMsg] = useState('');
 
   useEffect(() => {
+    syncPushIfGranted();
     const t = setInterval(() => setNow(new Date()), 1000);
     const close = (e) => { if (!e.target.closest('.user')) setOpen(false); if (!e.target.closest('.bell-wrap')) setBellOpen(false); };
     document.addEventListener('click', close);
@@ -22,10 +26,26 @@ export default function Header({ go }) {
   }, []);
 
   const enableNotify = async () => {
-    if (!('Notification' in window)) return;
-    const r = await Notification.requestPermission();
-    setPerm(r);
-    if (r === 'granted') new Notification('My assistant', { body: 'Đã bật thông báo nhắc nhở 🌿' });
+    setPushMsg('');
+    try {
+      await subscribeDevicePush();
+      setPerm('granted');
+      setPushMsg('Đã bật thông báo màn hình khóa!');
+    } catch (e) {
+      setPerm('Notification' in window ? Notification.permission : 'denied');
+      setPushMsg(e.message);
+    }
+  };
+
+  const sendTest = async () => {
+    setPushMsg('');
+    try {
+      await subscribeDevicePush();
+      await testPush();
+      setPushMsg('Đã gửi thông báo thử!');
+    } catch (e) {
+      setPushMsg(e.message);
+    }
   };
 
   return (
@@ -69,8 +89,11 @@ export default function Header({ go }) {
                   </div>
                 ))}
               </div>
-              {perm !== 'granted' && 'Notification' in window && (
-                <button className="notif-enable" onClick={enableNotify}>Bật thông báo trình duyệt</button>
+              {pushMsg && <div className="notif-msg">{pushMsg}</div>}
+              {perm !== 'granted' ? (
+                <button className="notif-enable" onClick={enableNotify}>Bật thông báo màn hình khóa</button>
+              ) : (
+                <button className="notif-enable" onClick={sendTest}>Gửi thử thông báo lên màn hình khóa</button>
               )}
             </div>
           )}

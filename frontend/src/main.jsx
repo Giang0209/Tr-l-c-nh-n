@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import './styles/index.css';
+import { registerSw } from './utils/push';
+
+registerSw().catch(() => {});
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
