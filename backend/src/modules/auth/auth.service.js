@@ -33,12 +33,21 @@ async function getProfile(id) {
   return toUser(rows[0]);
 }
 
-async function updateProfile(id, { name, birthday, gender, phone }) {
+async function updateProfile(id, body) {
+  const { name, birthday, gender, phone, avatar } = body;
   if (!name || !name.trim()) throw new HttpError(400, 'Họ tên không được để trống');
   if (birthday && !/^\d{4}-\d{2}-\d{2}$/.test(birthday)) throw new HttpError(400, 'Ngày sinh không hợp lệ');
+  const hasAvatar = 'avatar' in body;
+  if (hasAvatar && avatar) {
+    if (typeof avatar !== 'string' || !avatar.startsWith('data:image/') || avatar.length > 600000) {
+      throw new HttpError(400, 'Ảnh đại diện không hợp lệ hoặc quá lớn');
+    }
+  }
   await pool.query(
-    'UPDATE users SET name=$1, birthday=$2, gender=$3, phone=$4 WHERE id=$5',
-    [name.trim(), birthday || null, gender || null, (phone || '').trim() || null, id]);
+    `UPDATE users SET name=$1, birthday=$2, gender=$3, phone=$4,
+       avatar=CASE WHEN $6 THEN $5 ELSE avatar END
+     WHERE id=$7`,
+    [name.trim(), birthday || null, gender || null, (phone || '').trim() || null, avatar || null, hasAvatar, id]);
   return getProfile(id);
 }
 

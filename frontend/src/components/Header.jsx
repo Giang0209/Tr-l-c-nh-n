@@ -77,7 +77,9 @@ export default function Header({ go }) {
         </div>
         <div className="user">
           <button className="user-btn" onClick={() => setOpen(!open)}>
-            <span className="avatar">{user.name.charAt(0).toUpperCase()}</span>
+            <span className="avatar">
+              {user.avatar ? <img src={user.avatar} alt={user.name} /> : user.name.charAt(0).toUpperCase()}
+            </span>
             <span className="uname">{user.name}</span>
             <Icon n="chevron" size={16} />
           </button>

@@ -5,6 +5,7 @@ const ymd = (d) => (d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.get
 const toUser = (u) => ({
   id: u.id, email: u.email, name: u.name,
   birthday: ymd(u.birthday), gender: u.gender || '', phone: u.phone || '',
+  avatar: u.avatar || '',
 });
 const toMinutes = (v) => (v === '' || v == null ? null : Number(v));
 

@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
 
 app.use('/api/auth', require('./modules/auth/auth.routes'));
 app.use('/api/tasks', require('./modules/tasks/task.routes'));
